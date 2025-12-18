@@ -38,6 +38,18 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'x-debug-token']
 }));
 
+// Ensure DB is available before handling API requests (reduces buffering/timeouts)
+const { ensureConnected } = require('./utils/dbConnector');
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureConnected();
+    return next();
+  } catch (err) {
+    console.error('DB connect middleware error:', err && err.message);
+    return res.status(503).json({ status: 'error', message: 'Database unavailable' });
+  }
+});
+
 // Routes
 // v9 auth exposes signup/login/google/forgot-password/me with protection baked in
 app.use('/api/v9/auth', authRouter);
@@ -71,6 +83,32 @@ app.get('/debug/db', async (req, res) => {
   } catch (err) {
     console.error('/debug/db error:', err && err.stack || err);
     return res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
+
+// Probe endpoint: attempts a fresh short-lived connection using native MongoDB driver and returns detailed error.
+app.get('/debug/db/probe', async (req, res) => {
+  const provided = req.headers['x-debug-token'] || req.query.token;
+  if (!process.env.DEBUG_ENDPOINT_TOKEN || provided !== process.env.DEBUG_ENDPOINT_TOKEN) {
+    return res.status(404).json({});
+  }
+  const { MongoClient } = require('mongodb');
+  const uri = process.env.MONGODB_CONNECTION_STRING;
+  if (!uri) return res.status(500).json({ ok: false, error: 'missing MONGODB_CONNECTION_STRING' });
+  try {
+    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000, family: 4 });
+    await client.connect();
+    let pingResult = null;
+    try {
+      pingResult = await client.db().admin().ping();
+    } catch (e) {
+      pingResult = { error: e.message };
+    }
+    await client.close();
+    return res.status(200).json({ ok: true, ping: pingResult });
+  } catch (err) {
+    console.error('/debug/db/probe error:', err && err.stack || err);
+    return res.status(500).json({ ok: false, error: err.message });
   }
 });
 
