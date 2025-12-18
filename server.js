@@ -5,15 +5,14 @@ const mongoose = require("mongoose");
 const app = require("./app");
 const { checkTrialExpirations } = require("./utils/trialExpiryService");
 
-// Connect to MongoDB with sensible timeouts and robust error handling
+// Use on-demand connection helper for more robust connect behaviour
+const { ensureConnected } = require('./utils/dbConnector');
 console.log('MONGODB_CONNECTION_STRING present:', !!process.env.MONGODB_CONNECTION_STRING);
-mongoose.connect(process.env.MONGODB_CONNECTION_STRING, {
-  serverSelectionTimeoutMS: 10000, // fail fast if DB is unreachable
-  family: 4, // prefer IPv4; helps avoid IPv6 DNS issues in some environments
-}).then(() => {
-  console.log("Connected to MongoDB");
+// Attempt an initial connect but allow requests to trigger connection on-demand
+ensureConnected().then(() => {
+  console.log('Connected to MongoDB (ensureConnected)');
 }).catch((err) => {
-  console.error("MongoDB initial connection error:", err && err.message);
+  console.error('MongoDB initial connection error (ensureConnected):', err && err.message);
   console.error(err && err.stack);
 });
 
