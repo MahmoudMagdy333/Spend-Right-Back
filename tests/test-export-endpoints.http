@@ -1,0 +1,61 @@
+### REMOVED — archived to `archive/removed-tests/backend/test-export-endpoints.http` on 2025-12-14
+### Original test moved as part of cleanup
+### Make sure to replace {{token}} and {{businessToken}} with actual tokens
+
+### Variables
+@baseUrl = http://localhost:5000/api/v1
+@token = YOUR_TOKEN_HERE
+@businessToken = YOUR_BUSINESS_TOKEN_HERE
+
+### ================================================
+### 1. Login as a user (to get token)
+### ================================================
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### ================================================
+### 2. Test Excel Export (Business User)
+### ================================================
+GET {{baseUrl}}/receipts/export/excel
+Authorization: Bearer {{businessToken}}
+
+### ================================================
+### 3. Test Excel Export with Filters (Business User)
+### ================================================
+GET {{baseUrl}}/receipts/export/excel?category=Food & Dining&startDate=2025-01-01
+Authorization: Bearer {{businessToken}}
+
+### ================================================
+### 4. Test PDF Export (Business User)
+### ================================================
+GET {{baseUrl}}/receipts/export/pdf
+Authorization: Bearer {{businessToken}}
+
+### ================================================
+### 5. Test PDF Export with Filters (Business User)
+### ================================================
+GET {{baseUrl}}/receipts/export/pdf?startDate=2025-01-01&endDate=2025-12-31
+Authorization: Bearer {{businessToken}}
+
+### ================================================
+### 6. Test Excel Export (Non-Business User - Should Fail)
+### ================================================
+GET {{baseUrl}}/receipts/export/excel
+Authorization: Bearer {{token}}
+
+### ================================================
+### 7. Test PDF Export (Non-Business User - Should Fail)
+### ================================================
+GET {{baseUrl}}/receipts/export/pdf
+Authorization: Bearer {{token}}
+
+### ================================================
+### 8. Get current user info (to check subscription plan)
+### ================================================
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{businessToken}}
