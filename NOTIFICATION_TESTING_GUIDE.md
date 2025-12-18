@@ -50,7 +50,7 @@ Authorization: Bearer YOUR_TOKEN
 ## 🧪 Postman Testing Steps
 
 ### Step 1: Register/Login
-1. **POST** `http://localhost:5000/api/v1/auth/signup`
+1. **POST** `http://localhost:3000/api/v1/auth/signup`
    ```json
    {
      "name": "Test User",
@@ -65,7 +65,7 @@ Authorization: Bearer YOUR_TOKEN
 ---
 
 ### Step 2: Upload a Receipt (Triggers CREATE Notification)
-1. **POST** `http://localhost:5000/api/v1/receipts`
+1. **POST** `http://localhost:3000/api/v1/receipts`
 2. Set Headers:
    ```
    Authorization: Bearer YOUR_TOKEN
@@ -85,7 +85,7 @@ Authorization: Bearer YOUR_TOKEN
 ---
 
 ### Step 3: Check Notifications
-1. **GET** `http://localhost:5000/api/v1/notifications`
+1. **GET** `http://localhost:3000/api/v1/notifications`
    - Query params (optional):
      - `page=1`
      - `limit=10`
@@ -124,7 +124,7 @@ Authorization: Bearer YOUR_TOKEN
 ---
 
 ### Step 4: Check Unread Count
-1. **GET** `http://localhost:5000/api/v1/notifications/unread-count`
+1. **GET** `http://localhost:3000/api/v1/notifications/unread-count`
 
 2. **Response**:
    ```json
@@ -139,7 +139,7 @@ Authorization: Bearer YOUR_TOKEN
 ---
 
 ### Step 5: Update a Receipt (Triggers UPDATE Notification)
-1. **PATCH** `http://localhost:5000/api/v1/receipts/:receiptId`
+1. **PATCH** `http://localhost:3000/api/v1/receipts/:receiptId`
    ```json
    {
      "category": "Entertainment",
@@ -156,7 +156,7 @@ Authorization: Bearer YOUR_TOKEN
 ---
 
 ### Step 6: Mark Notifications as Read
-1. **PATCH** `http://localhost:5000/api/v1/notifications/mark-seen`
+1. **PATCH** `http://localhost:3000/api/v1/notifications/mark-seen`
    ```json
    {
      "notificationIds": ["notification_id_1", "notification_id_2"]
@@ -164,12 +164,12 @@ Authorization: Bearer YOUR_TOKEN
    ```
 
 2. Or mark ALL as read:
-   **PATCH** `http://localhost:5000/api/v1/notifications/mark-all-seen`
+   **PATCH** `http://localhost:3000/api/v1/notifications/mark-all-seen`
 
 ---
 
 ### Step 7: Delete a Receipt (Triggers DELETE Notification)
-1. **DELETE** `http://localhost:5000/api/v1/receipts/:receiptId`
+1. **DELETE** `http://localhost:3000/api/v1/receipts/:receiptId`
 
 2. **Expected Result**:
    - Receipt deleted
@@ -180,10 +180,10 @@ Authorization: Bearer YOUR_TOKEN
 
 ### Step 8: Delete Notifications
 1. Delete a specific notification:
-   **DELETE** `http://localhost:5000/api/v1/notifications/:notificationId`
+   **DELETE** `http://localhost:3000/api/v1/notifications/:notificationId`
 
 2. Clear all read notifications:
-   **DELETE** `http://localhost:5000/api/v1/notifications/clear-seen`
+   **DELETE** `http://localhost:3000/api/v1/notifications/clear-seen`
 
 ---
 

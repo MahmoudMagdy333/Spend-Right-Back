@@ -5,7 +5,7 @@ const axios = require("axios");
 const fs = require("fs");
 const FormData = require("form-data");
 
-const BASE_URL = "http://localhost:5000/api/v1";
+const BASE_URL = process.env.API_URL || "http://localhost:3000/api/v1";
 
 let userToken = null;
 let businessUserToken = null;
@@ -225,7 +225,7 @@ async function checkServer() {
     await axios.get(`${BASE_URL.replace("/api/v1", "")}/`);
     return true;
   } catch (error) {
-    console.error("❌ Server is not running on http://localhost:5000");
+    console.error("❌ Server is not running on http://localhost:3000");
     console.error("   Please start the server with: node server.js\n");
     return false;
   }

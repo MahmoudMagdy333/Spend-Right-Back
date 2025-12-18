@@ -4,10 +4,15 @@ const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/usersModel");
 const { sendPasswordResetEmail } = require("../utils/emailService");
 
+// Construct callback URL from env (BACKEND_URL) so it works both locally and in production
+const callbackPath = '/api/v9/auth/google/callback';
+const backendBase = process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 3000}`;
+const googleCallbackUrl = `${backendBase}${callbackPath}`;
+
 const googleClient = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  'http://localhost:3000/api/v9/auth/google/callback'
+  googleCallbackUrl
 );
 
 // Generate JWT token
@@ -186,7 +191,7 @@ exports.googleAuthCallback = async (req, res) => {
     // Exchange code for tokens
     const { tokens } = await googleClient.getToken({
       code,
-      redirect_uri: 'http://localhost:3000/api/v9/auth/google/callback',
+      redirect_uri: googleCallbackUrl,
     });
 
     // Verify the ID token

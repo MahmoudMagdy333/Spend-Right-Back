@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "test": "jest --watchAll",
     "test:embeddings": "node scripts/test-embeddings.js",
-    "migrate:embeddings": "node scripts/generate-all-embeddings.js"
+    "migrate:embeddings": "node scripts/generate-all-embeddings.js",
+    "test:health": "node tests/test-health.js"
   },
   "keywords": [
     "receipt",

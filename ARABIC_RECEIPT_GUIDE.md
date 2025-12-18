@@ -57,7 +57,7 @@ The system automatically categorizes receipts based on Arabic merchant names:
 ### Using cURL (Arabic Receipt)
 
 ```bash
-curl -X POST http://localhost:5000/api/receipts/upload \
+curl -X POST http://localhost:3000/api/receipts/upload \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -F "receiptImage=@arabic-receipt.jpg" \
   -F "language=ar"
@@ -66,7 +66,7 @@ curl -X POST http://localhost:5000/api/receipts/upload \
 ### Using cURL (Auto-detect)
 
 ```bash
-curl -X POST http://localhost:5000/api/receipts/upload \
+curl -X POST http://localhost:3000/api/receipts/upload \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -F "receiptImage=@receipt.jpg" \
   -F "language=auto"
@@ -79,7 +79,7 @@ const formData = new FormData();
 formData.append('receiptImage', fileInput.files[0]);
 formData.append('language', 'ar'); // Arabic
 
-const response = await fetch('http://localhost:5000/api/receipts/upload', {
+const response = await fetch('http://localhost:3000/api/receipts/upload', {
   method: 'POST',
   headers: {
     'Authorization': `Bearer ${token}`
@@ -93,7 +93,7 @@ console.log('Receipt data:', result);
 
 ### Using Postman
 
-1. Create a new POST request to `http://localhost:5000/api/receipts/upload`
+1. Create a new POST request to `http://localhost:3000/api/receipts/upload`
 2. Add Authorization header: `Bearer YOUR_JWT_TOKEN`
 3. In Body tab, select `form-data`
 4. Add key `receiptImage` with type `File` and upload your image

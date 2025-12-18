@@ -1,7 +1,7 @@
 const http = require("http");
 
-const baseUrl = "localhost";
-const port = 5000;
+const baseUrl = process.env.HOSTNAME || "localhost";
+const port = process.env.PORT || 3000;
 
 let authToken = "";
 let userId = "";

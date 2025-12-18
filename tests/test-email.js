@@ -1,8 +1,8 @@
 // REMOVED — archived to `archive/removed-tests/backend/test-email.js` on 2025-12-14
 // Original test moved as part of cleanup
 
-const baseUrl = "localhost";
-const port = 5000;
+const baseUrl = process.env.HOSTNAME || "localhost";
+const port = process.env.PORT || 3000;
 
 console.log("🧪 Testing Email Service Integration...\n");
 console.log("=" .repeat(60));

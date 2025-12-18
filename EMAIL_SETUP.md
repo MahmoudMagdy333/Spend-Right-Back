@@ -127,7 +127,7 @@ await sendSubscriptionEmail(
 
 ### 1. Check Email Configuration
 ```
-GET http://localhost:5000/api/v1/subscriptions/check-email
+GET http://localhost:3000/api/v1/subscriptions/check-email
 Authorization: Bearer YOUR_TOKEN
 
 Response:
@@ -139,7 +139,7 @@ Response:
 
 ### 2. Send Test Email
 ```
-POST http://localhost:5000/api/v1/subscriptions/test-email
+POST http://localhost:3000/api/v1/subscriptions/test-email
 Authorization: Bearer YOUR_TOKEN
 
 Response:

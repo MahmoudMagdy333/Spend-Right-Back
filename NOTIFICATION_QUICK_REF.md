@@ -39,7 +39,7 @@ node server.js
 
 **Upload Receipt:**
 ```
-POST http://localhost:5000/api/v1/receipts
+POST http://localhost:3000/api/v1/receipts
 Authorization: Bearer YOUR_TOKEN
 Body: form-data
   - receipt: [image file]
@@ -47,13 +47,13 @@ Body: form-data
 
 **Check Notifications:**
 ```
-GET http://localhost:5000/api/v1/notifications
+GET http://localhost:3000/api/v1/notifications
 Authorization: Bearer YOUR_TOKEN
 ```
 
 **Check Unread Count:**
 ```
-GET http://localhost:5000/api/v1/notifications/unread-count
+GET http://localhost:3000/api/v1/notifications/unread-count
 Authorization: Bearer YOUR_TOKEN
 ```
 

@@ -337,7 +337,9 @@ EMAIL_FROM=SpendRight <your_email@gmail.com>
 Create a `.env` file in the `Frontenderz` directory:
 
 ```env
-VITE_API_URL=http://localhost:3000/api/v1
+# Set BACKEND_URL and API_URL for deployment
+# BACKEND_URL = http://localhost:3000 (change to your deployed backend URL in production)
+# API_URL = http://localhost:3000/api/v1 (used by some local tests)
 VITE_GOOGLE_CLIENT_ID=xxx.apps.googleusercontent.com
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
 ```

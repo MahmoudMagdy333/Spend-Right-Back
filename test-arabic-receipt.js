@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Configuration
-const API_URL = process.env.API_URL || 'http://localhost:5000';
+const API_URL = process.env.API_URL || 'http://localhost:3000';
 const TEST_TOKEN = process.env.TEST_TOKEN; // Set your JWT token here
 
 // Test function to upload an Arabic receipt

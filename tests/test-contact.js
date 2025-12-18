@@ -3,7 +3,7 @@
 
 async function testContactEndpoint() {
   try {
-    const response = await axios.post("http://localhost:3000/api/v1/contact", {
+    const response = await axios.post((process.env.API_URL || "http://localhost:3000/api/v1") + "/contact", {
       firstName: "Test",
       lastName: "User",
       email: "test@example.com",
