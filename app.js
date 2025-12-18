@@ -38,6 +38,11 @@ app.use("/api/v1/insights", insightsRouter);
 app.use("/api/v1/notifications", notificationsRouter);
 app.use("/api/v1/contact", contactRouter);
 
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', uptime: process.uptime(), timestamp: Date.now() });
+});
+
 // Global error handler
 app.use((err, req, res, next) => {
   console.error(err.stack);
