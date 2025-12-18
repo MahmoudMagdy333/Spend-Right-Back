@@ -117,6 +117,7 @@ exports.login = async (req, res) => {
 
     createSendToken(user, 200, res);
   } catch (error) {
+    console.error('Login handler error:', error && error.stack);
     res.status(400).json({
       status: "error",
       message: error.message,

@@ -35,7 +35,7 @@ app.use(cors({
   origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-debug-token']
 }));
 
 // Routes
@@ -47,6 +47,32 @@ app.use("/api/v1/subscriptions", subscriptionRouter);
 app.use("/api/v1/insights", insightsRouter);
 app.use("/api/v1/notifications", notificationsRouter);
 app.use("/api/v1/contact", contactRouter);
+
+// Debug DB endpoint (secured). Requires header 'x-debug-token' that matches DEBUG_ENDPOINT_TOKEN.
+// Returns sanitized connection state and an optional ping result.
+app.get('/debug/db', async (req, res) => {
+  const provided = req.headers['x-debug-token'] || req.query.token;
+  if (!process.env.DEBUG_ENDPOINT_TOKEN || provided !== process.env.DEBUG_ENDPOINT_TOKEN) {
+    // Hide existence of this endpoint when token is absent/invalid
+    return res.status(404).json({});
+  }
+  try {
+    const mongooseConn = require('mongoose').connection;
+    const state = mongooseConn.readyState; // 0 disconnected, 1 connected
+    let pingResult = null;
+    if (mongooseConn.db && typeof mongooseConn.db.admin === 'function') {
+      try {
+        pingResult = await mongooseConn.db.admin().ping();
+      } catch (e) {
+        pingResult = { error: e.message };
+      }
+    }
+    return res.status(200).json({ ok: true, state, ping: pingResult });
+  } catch (err) {
+    console.error('/debug/db error:', err && err.stack || err);
+    return res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
 
 // Health check endpoint
 app.get('/health', (req, res) => {
