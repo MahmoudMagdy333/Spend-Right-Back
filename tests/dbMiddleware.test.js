@@ -1,39 +1,61 @@
-const mongoose = require('mongoose');
-
-// Prevent concurrent connect calls
-let connectPromise = null;
-
-async function ensureConnected() {
-  // 0 = disconnected, 1 = connected, 2 = connecting, 3 = disconnecting
-  if (mongoose.connection && mongoose.connection.readyState === 1) {
-    return Promise.resolve();
+// Middleware under test - require ensureConnected at call time so tests can mock the module
+const dbMiddleware = async (req, res, next) => {
+  try {
+    const { ensureConnected } = require('../utils/dbConnector');
+    await ensureConnected();
+    return next();
+  } catch (err) {
+    return res.status(503).json({ status: 'error', message: 'Database unavailable' });
   }
-  if (connectPromise) return connectPromise;
+};
 
-  const uri = process.env.MONGODB_CONNECTION_STRING || process.env.MONGODB_URI || process.env.MONGODB_CONNECTION;
-  if (!uri) {
-    throw new Error('MONGODB_CONNECTION_STRING (or MONGODB_URI) is not set');
-  }
+describe('DB connect middleware', () => {
+  let req, res, next;
 
-  const opts = {
-    serverSelectionTimeoutMS: parseInt(process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS || '30000', 10),
-    connectTimeoutMS: parseInt(process.env.MONGODB_CONNECT_TIMEOUT_MS || '30000', 10),
-    socketTimeoutMS: parseInt(process.env.MONGODB_SOCKET_TIMEOUT_MS || '45000', 10),
-    family: 4
-  };
+  beforeEach(() => {
+    req = {};
+    res = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn()
+    };
+    next = jest.fn();
+  });
 
-  connectPromise = mongoose.connect(uri, opts)
-    .then(() => {
-      console.log('dbConnector: connected to MongoDB');
-      connectPromise = null;
-    })
-    .catch((err) => {
-      console.error('dbConnector: connection failed:', err && err.message);
-      connectPromise = null;
-      throw err;
-    });
+  afterEach(() => {
+    jest.resetAllMocks();
+    jest.resetModules();
+  });
 
-  return connectPromise;
-}
+  test('returns 503 when ensureConnected rejects', async () => {
+    // Mock ensureConnected to throw
+    jest.mock('../utils/dbConnector', () => ({
+      ensureConnected: jest.fn().mockRejectedValue(new Error('connection failed'))
+    }));
 
-module.exports = { ensureConnected };
+    // Re-require middleware with mocked module
+    const { ensureConnected: mockedEnsure } = require('../utils/dbConnector');
+
+    // Run middleware
+    await dbMiddleware(req, res, next);
+
+    expect(mockedEnsure).toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith({ status: 'error', message: 'Database unavailable' });
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  test('proceeds when ensureConnected resolves', async () => {
+    // Mock ensureConnected to resolve
+    jest.mock('../utils/dbConnector', () => ({
+      ensureConnected: jest.fn().mockResolvedValue()
+    }));
+
+    const { ensureConnected: mockedEnsure } = require('../utils/dbConnector');
+
+    await dbMiddleware(req, res, next);
+
+    expect(mockedEnsure).toHaveBeenCalled();
+    expect(next).toHaveBeenCalled();
+    expect(res.status).not.toHaveBeenCalled();
+  });
+});
