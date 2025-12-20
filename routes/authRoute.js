@@ -9,6 +9,8 @@ router.post("/signup", authController.signup);
 router.post("/login", authController.login);
 router.post("/google", authController.googleAuth);
 router.get("/google/callback", authController.googleAuthCallback);
+// Public config endpoint for runtime client-side configuration
+router.get("/config", authController.getConfig);
 router.post("/logout", authController.logout);
 
 // Password reset routes (public)

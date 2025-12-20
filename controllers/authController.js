@@ -165,7 +165,6 @@ exports.googleAuth = async (req, res) => {
         googleId,
         authProvider: "google",
         profilePicture: picture,
-        // No password needed for Google OAuth users
       });
     }
 
@@ -177,6 +176,17 @@ exports.googleAuth = async (req, res) => {
       message: "Google authentication failed",
       details: error.message,
     });
+  }
+};
+
+// Public config endpoint for client-side runtime values
+exports.getConfig = async (req, res) => {
+  try {
+    res.status(200).json({
+      googleClientId: process.env.GOOGLE_CLIENT_ID || null,
+    });
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: 'Failed to load config' });
   }
 };
 
