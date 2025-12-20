@@ -184,6 +184,8 @@ exports.getConfig = async (req, res) => {
   try {
     res.status(200).json({
       googleClientId: process.env.GOOGLE_CLIENT_ID || null,
+      googleCallbackUrl,
+      frontendUrl: process.env.FRONTEND_URL || null
     });
   } catch (error) {
     res.status(500).json({ status: 'error', message: 'Failed to load config' });

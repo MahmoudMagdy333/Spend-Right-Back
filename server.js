@@ -8,6 +8,14 @@ const { checkTrialExpirations } = require("./utils/trialExpiryService");
 // Use on-demand connection helper for more robust connect behaviour
 const { ensureConnected } = require('./utils/dbConnector');
 console.log('MONGODB_CONNECTION_STRING present:', !!process.env.MONGODB_CONNECTION_STRING);
+// Log OAuth & app URLs for easier debugging in deployments (obfuscated client id)
+console.log('GOOGLE_CLIENT_ID present:', !!process.env.GOOGLE_CLIENT_ID, 'value:', process.env.GOOGLE_CLIENT_ID ? `${process.env.GOOGLE_CLIENT_ID.slice(0,6)}...${process.env.GOOGLE_CLIENT_ID.slice(-8)}` : null);
+console.log('BACKEND_URL:', process.env.BACKEND_URL || null);
+console.log('FRONTEND_URL:', process.env.FRONTEND_URL || null);
+if (process.env.NODE_ENV === 'production' && !process.env.GOOGLE_CLIENT_ID) {
+  console.warn('⚠️ GOOGLE_CLIENT_ID is not set in production!');
+}
+
 // Attempt an initial connect but allow requests to trigger connection on-demand
 ensureConnected().then(() => {
   console.log('Connected to MongoDB (ensureConnected)');
