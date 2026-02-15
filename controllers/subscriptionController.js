@@ -365,6 +365,7 @@ async function handleCheckoutCompleted(session) {
     // Get plan details for notifications
     const planDetails = PLANS[plan];
     const planName = plan || "Premium Plan";
+    const planId = (planName || "").toString().toLowerCase().replace(/\s+/g, "_");
     const amount = planDetails?.amount || 0;
 
     // Send payment success notification
@@ -378,6 +379,11 @@ async function handleCheckoutCompleted(session) {
           operation: "payment_success",
           amount: amount,
           plan: planName,
+        },
+        {
+          titleKey: "notification_messages.payment_success_title",
+          messageKey: "notification_messages.payment_success",
+          messageParams: { amount: amount, planId }
         }
       );
     } catch (notifError) {
@@ -515,6 +521,11 @@ async function handleSubscriptionUpdated(subscription) {
           {
             operation: "subscription_activated",
             plan: user.subscription.plan,
+          },
+          {
+            titleKey: "notification_messages.subscription_activated_title",
+            messageKey: "notification_messages.subscription_activated",
+            messageParams: { planId: (user.subscription.plan || '').toString().toLowerCase().replace(/\s+/g, '_') }
           }
         );
       } catch (notifError) {
@@ -558,6 +569,11 @@ async function handleSubscriptionDeleted(subscription) {
         "Your subscription has ended. You've been moved to the free plan.",
         {
           operation: "subscription_deleted",
+        },
+        {
+          titleKey: "notification_messages.subscription_deleted_title",
+          messageKey: "notification_messages.subscription_deleted",
+          messageParams: {}
         }
       );
     } catch (notifError) {
@@ -595,6 +611,11 @@ async function handlePaymentFailed(invoice) {
         "We couldn't process your payment. Please update your payment method to continue your subscription.",
         {
           operation: "payment_failed",
+        },
+        {
+          titleKey: "notification_messages.payment_failed_title",
+          messageKey: "notification_messages.payment_failed",
+          messageParams: {}
         }
       );
     } catch (notifError) {

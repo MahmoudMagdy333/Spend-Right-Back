@@ -1,2 +1,0 @@
--- REMOVED — archived to `archive/removed-database/users.sql`
--- This SQL file was archived during cleanup on 2025-12-14.

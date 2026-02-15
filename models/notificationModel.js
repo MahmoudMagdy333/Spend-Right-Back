@@ -16,10 +16,15 @@ const notificationSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // Optional i18n keys (preferred). If present, frontend will use these keys to localize messages.
+  titleKey: { type: String },
   message: {
     type: String,
     required: true,
   },
+  messageKey: { type: String },
+  // Optional parameters for localization interpolation
+  messageParams: { type: Object },
   metadata: {
     receiptId: String,
     merchantName: String,

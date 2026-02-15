@@ -71,16 +71,23 @@ async function sendEmailNotification(userEmail, subject, message, htmlTemplate =
  * @param {Object} metadata - Additional data (receiptId, merchantName, amount, etc.)
  * @returns {Promise<Object>} Saved notification
  */
-async function saveNotification(userId, type, title, message, metadata = {}) {
+async function saveNotification(userId, type, title, message, metadata = {}, options = {}) {
+  // options: { titleKey, messageKey, messageParams }
   try {
-    const notification = await Notification.create({
+    const notificationData = {
       user: userId,
       type,
       title,
       message,
       metadata,
       seen: false,
-    });
+    };
+
+    if (options.titleKey) notificationData.titleKey = options.titleKey;
+    if (options.messageKey) notificationData.messageKey = options.messageKey;
+    if (options.messageParams) notificationData.messageParams = options.messageParams;
+
+    const notification = await Notification.create(notificationData);
 
     console.log(`✅ In-app notification saved for user ${userId} - Type: ${type}`);
 
@@ -155,7 +162,19 @@ Receipt Manager Team
   // Send both notifications (non-blocking)
   await Promise.allSettled([
     sendEmailNotification(user.email, subject, textMessage, htmlMessage),
-    saveNotification(user._id, "create", notificationTitle, notificationMessage, metadata),
+    // Store localization keys and params so frontend can render messages in user's language
+    saveNotification(
+      user._id,
+      "create",
+      notificationTitle,
+      notificationMessage,
+      metadata,
+      {
+        titleKey: "notification_messages.receipt_created_title",
+        messageKey: "notification_messages.receipt_created",
+        messageParams: { merchant: merchantName, amount: amount }
+      }
+    ),
   ]);
 }
 
@@ -220,7 +239,18 @@ Receipt Manager Team
 
   await Promise.allSettled([
     sendEmailNotification(user.email, subject, textMessage, htmlMessage),
-    saveNotification(user._id, "update", notificationTitle, notificationMessage, metadata),
+    saveNotification(
+      user._id,
+      "update",
+      notificationTitle,
+      notificationMessage,
+      metadata,
+      {
+        titleKey: "notification_messages.receipt_updated_title",
+        messageKey: "notification_messages.receipt_updated",
+        messageParams: { merchant: merchantName, amount: amount }
+      }
+    ),
   ]);
 }
 
@@ -280,7 +310,18 @@ Receipt Manager Team
 
   await Promise.allSettled([
     sendEmailNotification(user.email, subject, textMessage, htmlMessage),
-    saveNotification(user._id, "delete", notificationTitle, notificationMessage, metadata),
+    saveNotification(
+      user._id,
+      "delete",
+      notificationTitle,
+      notificationMessage,
+      metadata,
+      {
+        titleKey: "notification_messages.receipt_deleted_title",
+        messageKey: "notification_messages.receipt_deleted",
+        messageParams: { merchant: merchantName, amount: amount }
+      }
+    ),
   ]);
 }
 
@@ -527,11 +568,22 @@ async function notifyAdminNewContact(contactMessage) {
 
     // Send in-app notification to all admins
     const notifications = admins.map((admin) =>
-      saveNotification(admin._id, "info", title, message, {
-        contactMessageId: contactMessage._id,
-        email: contactMessage.email,
-        fullName: `${contactMessage.firstName} ${contactMessage.lastName}`,
-      })
+      saveNotification(
+        admin._id,
+        "info",
+        title,
+        message,
+        {
+          contactMessageId: contactMessage._id,
+          email: contactMessage.email,
+          fullName: `${contactMessage.firstName} ${contactMessage.lastName}`,
+        },
+        {
+          titleKey: "notification_messages.admin_contact_title",
+          messageKey: "notification_messages.admin_contact",
+          messageParams: { fullName: `${contactMessage.firstName} ${contactMessage.lastName}`, email: contactMessage.email }
+        }
+      )
     );
 
     await Promise.all(notifications);
